@@ -490,27 +490,32 @@ export default function ProfileScreen({ navigation }: any) {
     Linking.openURL(url).catch(() => Alert.alert('Error', 'Unable to open course link'));
   };
 
-  const handleSignOut = () => {
-    Alert.alert(
-      '🚪 Sign Out',
-      'Are you sure you want to sign out of your account? You will need to log in again to access your data.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Sign Out',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await supabase.auth.signOut();
-              await AsyncStorage.clear();
-            } catch (e: any) {
-              Alert.alert('Error', e.message || 'Failed to sign out.');
-            }
-          }
-        }
-      ]
-    );
-  };
+  const handleSignOut = async () => {
+  try {
+    console.log("Sign out started");
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      console.log("Sign out error:", error);
+      Alert.alert("Error", error.message);
+      return;
+    }
+
+    console.log("Sign out successful");
+    Alert.alert("Success", "Logged out successfully");
+
+    // Navigate to Login screen
+    navigation.reset({
+      index: 0,
+      routes: [{ name: "Login" }],
+    });
+
+  } catch (err) {
+    console.log("Unexpected error:", err);
+    Alert.alert("Error", "Something went wrong");
+  }
+};
 
   const handleDeleteAccount = () => {
     Alert.alert(
