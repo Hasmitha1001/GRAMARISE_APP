@@ -10,7 +10,7 @@ config.transformer = {
   ...config.transformer,
   getTransformOptions: async () => ({
     transform: {
-      experimentalImportSupport: false,
+      experimentalImportSupport: true, //  Enabled to handle Supabase/OpenTelemetry dynamic imports
       inlineRequires: true,
     },
   }),
