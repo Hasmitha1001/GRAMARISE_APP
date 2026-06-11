@@ -3,13 +3,19 @@ module.exports = function(api) {
 
   return {
     presets: [
-      ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
+      [
+        'babel-preset-expo',
+        {
+          jsxImportSource: 'nativewind',
+          // 'hermes-stable' applies all transforms Hermes needs, including
+          // converting dynamic import() calls to require() so @supabase's
+          // OpenTelemetry dynamic imports don't crash the Hermes compiler.
+          unstable_transformProfile: 'hermes-stable',
+        },
+      ],
     ],
     plugins: [
       require('react-native-css-interop/dist/babel-plugin').default,
-      // Convert dynamic import() → require() so Hermes can compile the bundle.
-      // @supabase uses import() for OpenTelemetry which Hermes cannot parse.
-      '@babel/plugin-transform-dynamic-import',
     ],
   };
 };
