@@ -20,7 +20,33 @@ export default function SignupScreen({ navigation }: any) {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
+  // Strong password regex requirement
+  const validatePassword = (password: string) => {
+    const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
+    return passwordRegex.test(password);
+  };
+
   async function signUp() {
+    // 1. Basic empty field check
+    if (
+      !formData.email.trim() || 
+      !formData.password || 
+      !formData.fullName.trim() || 
+      !formData.mobileNumber.trim()
+    ) {
+      Alert.alert('Validation Error', 'Please fill out all mandatory fields (Email, Name, Mobile, and Password).');
+      return;
+    }
+
+    // 2. Strong Password Enforcement
+    if (!validatePassword(formData.password)) {
+      Alert.alert(
+        'Weak Password',
+        'Your password must be at least 8 characters long, contain at least 1 uppercase letter, 1 number, and 1 special character (@$!%*?&#).'
+      );
+      return;
+    }
+
     setLoading(true);
 
     const { error } = await supabase.auth.signUp({
@@ -28,12 +54,12 @@ export default function SignupScreen({ navigation }: any) {
       password: formData.password,
       options: {
         data: {
-          full_name: formData.fullName,
-          mobile_number: formData.mobileNumber,
-          village: formData.village,
-          district: formData.district,
-          state: formData.state,
-          preferred_language: formData.language,
+          full_name: formData.fullName.trim(),
+          mobile_number: formData.mobileNumber.trim(),
+          village: formData.village.trim(),
+          district: formData.district.trim(),
+          state: formData.state.trim(),
+          preferred_language: formData.language.trim(),
         },
       },
     });
