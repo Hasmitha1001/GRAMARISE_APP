@@ -9,7 +9,12 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "NODE_ENV": "production",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://your-actual-supabase-project-id.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "your-actual-long-anon-key-here"
+      }
     },
     "apk": {
       "android": {
