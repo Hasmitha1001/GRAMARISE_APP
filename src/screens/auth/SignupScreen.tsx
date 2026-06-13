@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator, ScrollView } from 'react-native';
 import { supabase } from '../../lib/supabase';
-import { User, Phone, Lock, MapPin, Globe, ChevronLeft } from 'lucide-react-native';
+import { User, Phone, Lock, MapPin, ChevronLeft } from 'lucide-react-native';
 
 export default function SignupScreen({ navigation }: any) {
   const [loading, setLoading] = useState(false);
@@ -13,21 +13,30 @@ export default function SignupScreen({ navigation }: any) {
     district: '',
     state: '',
     language: '',
-    email: '', // required by default supabase auth
+    email: '',
   });
 
   const handleChange = (key: string, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
-  // Strong password regex requirement
   const validatePassword = (password: string) => {
     const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
     return passwordRegex.test(password);
   };
 
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email.trim());
+  };
+
+  const validateMobile = (mobile: string) => {
+    const mobileRegex = /^[6-9]\d{9}$/;
+    return mobileRegex.test(mobile.trim());
+  };
+
   async function signUp() {
-    // 1. Basic empty field check
+    // Check if fields are empty
     if (
       !formData.email.trim() || 
       !formData.password || 
@@ -38,48 +47,67 @@ export default function SignupScreen({ navigation }: any) {
       return;
     }
 
-    // 2. Strong Password Enforcement
+    // Email validation
+    if (!validateEmail(formData.email)) {
+      Alert.alert('Invalid Email', 'Please enter a valid email address.');
+      return;
+    }
+
+    // Mobile validation
+    if (!validateMobile(formData.mobileNumber)) {
+      Alert.alert('Invalid Mobile Number', 'Please enter a valid 10-digit mobile number.');
+      return;
+    }
+
+    // Password validation
     if (!validatePassword(formData.password)) {
       Alert.alert(
         'Weak Password',
-        'Your password must be at least 8 characters long, contain at least 1 uppercase letter, 1 number, and 1 special character (@$!%*?&#).'
+        'Your password must be at least 8 characters long, contain at least 1 uppercase letter, 1 number, and 1 special character.'
       );
       return;
     }
 
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
-      email: formData.email.trim(),
-      password: formData.password,
-      options: {
-        data: {
-          full_name: formData.fullName.trim(),
-          mobile_number: formData.mobileNumber.trim(),
-          village: formData.village.trim(),
-          district: formData.district.trim(),
-          state: formData.state.trim(),
-          preferred_language: formData.language.trim(),
+    try {
+      const { error } = await supabase.auth.signUp({
+        email: formData.email.trim(),
+        password: formData.password,
+        options: {
+          data: {
+            full_name: formData.fullName.trim(),
+            mobile_number: formData.mobileNumber.trim(),
+            village: formData.village.trim(),
+            district: formData.district.trim(),
+            state: formData.state.trim(),
+            preferred_language: formData.language.trim(),
+          },
         },
-      },
-    });
+      });
 
-    if (error) {
-      Alert.alert('Error', error.message);
-    } else {
-      Alert.alert('Success', 'Account created! Please check your email to verify.');
-      navigation.navigate('Login');
+      if (error) {
+        Alert.alert('Registration Error', error.message);
+      } else {
+        Alert.alert('Success', 'Account created! Please check your email to verify.', [
+          { text: 'OK', onPress: () => navigation.navigate('Login') }
+        ]);
+      }
+    } catch (err: any) {
+      Alert.alert('Error', 'An unexpected error occurred. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   return (
-    <View className="flex-1 bg-light">
-      <View className="pt-14 pb-4 px-6 bg-white shadow-sm flex-row items-center">
-        <TouchableOpacity onPress={() => navigation.goBack()} className="p-2 -ml-2">
+    <View style={{ flex: 1, backgroundColor: '#f9fafb' }}>
+      {/* Header */}
+      <View style={{ paddingTop: 56, paddingBottom: 16, paddingHorizontal: 24, backgroundColor: '#ffffff', flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#f3f4f6' }}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={{ padding: 8, marginLeft: -8 }}>
           <ChevronLeft color="#1f2937" size={24} />
         </TouchableOpacity>
-        <Text className="text-xl font-bold text-dark ml-2">Create Account</Text>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1f2937', marginLeft: 8 }}>Create Account</Text>
       </View>
 
       <ScrollView 
@@ -87,14 +115,15 @@ export default function SignupScreen({ navigation }: any) {
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+        <View style={{ backgroundColor: '#ffffff', padding: 24, borderRadius: 16, borderWidth: 1, borderColor: '#f3f4f6', marginBottom: 32 }}>
           
-          <View className="mb-4">
-            <Text className="text-sm font-medium text-gray-700 mb-2">Email Address</Text>
-            <View className="flex-row items-center border border-gray-200 rounded-xl px-4 py-3 bg-gray-50">
+          {/* Email */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{ fontSize: 14, fontWeight: '500', color: '#374151', marginBottom: 8 }}>Email Address</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#f9fafb', height: 50 }}>
               <User color="#9ca3af" size={20} />
               <TextInput
-                className="flex-1 ml-3 text-base text-dark"
+                style={{ flex: 1, marginLeft: 12, fontSize: 16, color: '#1f2937' }}
                 placeholder="Enter your email"
                 placeholderTextColor="#9ca3af"
                 value={formData.email}
@@ -105,12 +134,13 @@ export default function SignupScreen({ navigation }: any) {
             </View>
           </View>
 
-          <View className="mb-4">
-            <Text className="text-sm font-medium text-gray-700 mb-2">Full Name</Text>
-            <View className="flex-row items-center border border-gray-200 rounded-xl px-4 py-3 bg-gray-50">
+          {/* Full Name */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{ fontSize: 14, fontWeight: '500', color: '#374151', marginBottom: 8 }}>Full Name</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 12, paddingHorizontal: 16, backgroundColor: '#f9fafb', height: 50 }}>
               <User color="#9ca3af" size={20} />
               <TextInput
-                className="flex-1 ml-3 text-base text-dark"
+                style={{ flex: 1, marginLeft: 12, fontSize: 16, color: '#1f2937' }}
                 placeholder="Enter your full name"
                 placeholderTextColor="#9ca3af"
                 value={formData.fullName}
@@ -119,27 +149,30 @@ export default function SignupScreen({ navigation }: any) {
             </View>
           </View>
 
-          <View className="mb-4">
-            <Text className="text-sm font-medium text-gray-700 mb-2">Mobile Number</Text>
-            <View className="flex-row items-center border border-gray-200 rounded-xl px-4 py-3 bg-gray-50">
+          {/* Mobile Number */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{ fontSize: 14, fontWeight: '500', color: '#374151', marginBottom: 8 }}>Mobile Number</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 12, paddingHorizontal: 16, backgroundColor: '#f9fafb', height: 50 }}>
               <Phone color="#9ca3af" size={20} />
               <TextInput
-                className="flex-1 ml-3 text-base text-dark"
+                style={{ flex: 1, marginLeft: 12, fontSize: 16, color: '#1f2937' }}
                 placeholder="Enter mobile number"
                 placeholderTextColor="#9ca3af"
                 value={formData.mobileNumber}
                 onChangeText={(text) => handleChange('mobileNumber', text)}
                 keyboardType="phone-pad"
+                maxLength={10}
               />
             </View>
           </View>
 
-          <View className="mb-4">
-            <Text className="text-sm font-medium text-gray-700 mb-2">Village</Text>
-            <View className="flex-row items-center border border-gray-200 rounded-xl px-4 py-3 bg-gray-50">
+          {/* Village */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{ fontSize: 14, fontWeight: '500', color: '#374151', marginBottom: 8 }}>Village</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 12, paddingHorizontal: 16, backgroundColor: '#f9fafb', height: 50 }}>
               <MapPin color="#9ca3af" size={20} />
               <TextInput
-                className="flex-1 ml-3 text-base text-dark"
+                style={{ flex: 1, marginLeft: 12, fontSize: 16, color: '#1f2937' }}
                 placeholder="Enter your village"
                 placeholderTextColor="#9ca3af"
                 value={formData.village}
@@ -148,12 +181,13 @@ export default function SignupScreen({ navigation }: any) {
             </View>
           </View>
 
-          <View className="mb-4 flex-row justify-between space-x-2">
-            <View className="flex-1 mr-2">
-              <Text className="text-sm font-medium text-gray-700 mb-2">District</Text>
-              <View className="border border-gray-200 rounded-xl px-4 py-3 bg-gray-50">
+          {/* District & State Row (Fixed Layout Structure) */}
+          <View style={{ marginBottom: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
+            <View style={{ flex: 1, marginRight: 8 }}>
+              <Text style={{ fontSize: 14, fontWeight: '500', color: '#374151', marginBottom: 8 }}>District</Text>
+              <View style={{ borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 12, paddingHorizontal: 16, backgroundColor: '#f9fafb', height: 50, justifyContent: 'center' }}>
                 <TextInput
-                  className="text-base text-dark"
+                  style={{ fontSize: 16, color: '#1f2937' }}
                   placeholder="District"
                   placeholderTextColor="#9ca3af"
                   value={formData.district}
@@ -161,11 +195,11 @@ export default function SignupScreen({ navigation }: any) {
                 />
               </View>
             </View>
-            <View className="flex-1">
-              <Text className="text-sm font-medium text-gray-700 mb-2">State</Text>
-              <View className="border border-gray-200 rounded-xl px-4 py-3 bg-gray-50">
+            <View style={{ flex: 1, marginLeft: 8 }}>
+              <Text style={{ fontSize: 14, fontWeight: '500', color: '#374151', marginBottom: 8 }}>State</Text>
+              <View style={{ borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 12, paddingHorizontal: 16, backgroundColor: '#f9fafb', height: 50, justifyContent: 'center' }}>
                 <TextInput
-                  className="text-base text-dark"
+                  style={{ fontSize: 16, color: '#1f2937' }}
                   placeholder="State"
                   placeholderTextColor="#9ca3af"
                   value={formData.state}
@@ -175,26 +209,13 @@ export default function SignupScreen({ navigation }: any) {
             </View>
           </View>
 
-          <View className="mb-4">
-            <Text className="text-sm font-medium text-gray-700 mb-2">Preferred Language</Text>
-            <View className="flex-row items-center border border-gray-200 rounded-xl px-4 py-3 bg-gray-50">
-              <Globe color="#9ca3af" size={20} />
-              <TextInput
-                className="flex-1 ml-3 text-base text-dark"
-                placeholder="e.g., English, Hindi, Tamil"
-                placeholderTextColor="#9ca3af"
-                value={formData.language}
-                onChangeText={(text) => handleChange('language', text)}
-              />
-            </View>
-          </View>
-
-          <View className="mb-6">
-            <Text className="text-sm font-medium text-gray-700 mb-2">Password</Text>
-            <View className="flex-row items-center border border-gray-200 rounded-xl px-4 py-3 bg-gray-50">
+          {/* Password */}
+          <View style={{ marginBottom: 24 }}>
+            <Text style={{ fontSize: 14, fontWeight: '500', color: '#374151', marginBottom: 8 }}>Password</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 12, paddingHorizontal: 16, backgroundColor: '#f9fafb', height: 50 }}>
               <Lock color="#9ca3af" size={20} />
               <TextInput
-                className="flex-1 ml-3 text-base text-dark"
+                style={{ flex: 1, marginLeft: 12, fontSize: 16, color: '#1f2937' }}
                 placeholder="Create a strong password"
                 placeholderTextColor="#9ca3af"
                 value={formData.password}
@@ -202,18 +223,19 @@ export default function SignupScreen({ navigation }: any) {
                 secureTextEntry
               />
             </View>
-            <Text className="text-xs text-gray-500 mt-1">Min 8 chars, 1 uppercase, 1 number, 1 special character.</Text>
+            <Text style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>Min 8 chars, 1 uppercase, 1 number, 1 special character.</Text>
           </View>
 
+          {/* Submit Button */}
           <TouchableOpacity
-            className="bg-primary py-4 rounded-xl items-center flex-row justify-center shadow-sm mb-6"
+            style={{ backgroundColor: '#059669', paddingVertical: 14, borderRadius: 12, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }}
             onPress={signUp}
             disabled={loading}
           >
             {loading ? (
               <ActivityIndicator color="white" />
             ) : (
-              <Text className="text-white font-bold text-lg">Create Account</Text>
+              <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 18 }}>Create Account</Text>
             )}
           </TouchableOpacity>
         </View>
