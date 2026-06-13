@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, SafeAreaView, ActivityIndicator, Image, Alert, TextInput, Modal, RefreshControl } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, SafeAreaView, Image, RefreshControl } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { 
   CloudSun, 
   Users, 
-  Bell, 
   ShoppingBag, 
   Camera, 
   Database, 
@@ -12,12 +11,9 @@ import {
   HeartPulse, 
   BookOpen, 
   ShieldAlert, 
-  CalendarIcon,
   IndianRupee,
   Trophy,
-  User,
-  X,
-  Check
+  User
 } from 'lucide-react-native';
 
 export default function DashboardScreen({ navigation }: any) {
@@ -107,11 +103,12 @@ export default function DashboardScreen({ navigation }: any) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#f9fafb' }}>
-      {/* Top Navigation Bar */}
-      <View className="px-6 py-4 flex-row justify-between items-center bg-white shadow-sm pb-4 pt-12 border-b border-gray-100">
+      {/* Top Navigation Bar - Bell Icon Completely Removed */}
+      <View style={{ paddingHorizontal: 24, paddingTop: 56, paddingBottom: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#ffffff', borderBottomWidth: 1, borderColor: '#f3f4f6' }}>
         <TouchableOpacity 
           onPress={() => navigation.navigate('Profile')}
-          className="flex-row items-center active:opacity-70"
+          style={{ flexDirection: 'row', alignItems: 'center' }}
+          activeOpacity={0.7}
         >
           {avatarUrl ? (
             <Image 
@@ -119,18 +116,14 @@ export default function DashboardScreen({ navigation }: any) {
               style={{ width: 40, height: 40, borderRadius: 20, marginRight: 12, borderWidth: 1.5, borderColor: '#16a34a' }} 
             />
           ) : (
-            <View className="w-10 h-10 bg-green-100 rounded-full items-center justify-center mr-3">
+            <View style={{ width: 40, height: 40, backgroundColor: '#dcfce7', borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
               <User color="#16a34a" size={20} />
             </View>
           )}
           <View>
-            <Text className="text-xs text-gray-500 font-medium">Welcome back,</Text>
-            <Text className="text-lg font-bold text-dark">Hi, {userName.split(' ')[0]} 🌾</Text>
+            <Text style={{ fontSize: 12, color: '#6b7280', fontWeight: '500' }}>Welcome back,</Text>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1f2937' }}>Hi, {userName.split(' ')[0]} 🌾</Text>
           </View>
-        </TouchableOpacity>
-
-        <TouchableOpacity className="p-2 bg-gray-50 rounded-full">
-          <Bell color="#4b5563" size={20} />
         </TouchableOpacity>
       </View>
 
@@ -143,62 +136,58 @@ export default function DashboardScreen({ navigation }: any) {
         {/* Weather Card */}
         <TouchableOpacity 
           onPress={() => navigation.navigate('Weather')}
-          className="p-5 rounded-3xl mb-6 shadow-sm bg-emerald-600"
+          style={{ backgroundColor: '#059669', padding: 20, borderRadius: 24, marginBottom: 24 }}
+          activeOpacity={0.9}
         >
-          <View className="flex-row justify-between items-start">
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View>
-              <Text className="text-white/80 font-medium mb-1">Current Weather</Text>
-              <Text className="text-3xl font-bold text-white mb-2">28°C</Text>
-              <Text className="text-white font-medium">{farmerProfile?.village || 'Chennai'}, TN</Text>
+              <Text style={{ color: 'rgba(255, 255, 255, 0.8)', fontWeight: '500', marginBottom: 4 }}>Current Weather</Text>
+              <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#ffffff', marginBottom: 8 }}>28°C</Text>
+              <Text style={{ color: '#ffffff', fontWeight: '500' }}>{farmerProfile?.village || 'Chennai'}, TN</Text>
             </View>
             <CloudSun color="white" size={48} strokeWidth={1.5} />
           </View>
         </TouchableOpacity>
 
-        {/* ── Farmer Profile Section (Matched to Image) ── */}
-        <View className="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm mb-6">
+        {/* Farmer Profile Section */}
+        <View style={{ backgroundColor: '#ffffff', padding: 20, borderRadius: 24, borderWidth: 1, borderColor: '#f3f4f6', marginBottom: 24 }}>
           
           {/* Header Row */}
-          <View className="flex-row items-center justify-between mb-5">
-            <View className="flex-row items-center flex-1">
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
               {avatarUrl ? (
                 <Image 
                   source={{ uri: avatarUrl }} 
                   style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: '#16a34a' }} 
                 />
               ) : (
-                <View className="w-12 h-12 bg-green-50 rounded-full items-center justify-center">
+                <View style={{ width: 52, height: 52, backgroundColor: '#f0fdf4', borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}>
                   <User color="#16a34a" size={24} />
                 </View>
               )}
-              <View className="ml-3 flex-1">
-                <Text className="text-xl font-bold text-dark">{userName}</Text>
-                <Text className="text-xs text-gray-400 font-semibold mt-0.5">
+              <View style={{ marginLeft: 12, flex: 1 }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1f2937' }}>{userName}</Text>
+                <Text style={{ fontSize: 12, color: '#9ca3af', fontWeight: '600', marginTop: 2 }}>
                   Mobile: {farmerProfile?.mobile_number ? `+91 ${farmerProfile.mobile_number}` : 'Not Set'}
                 </Text>
               </View>
             </View>
 
-            <View className="items-end">
+            <View style={{ alignItems: 'flex-end' }}>
               <TouchableOpacity
                 onPress={() => navigation.navigate('Profile')}
-                className="bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100 mb-2"
+                style={{ backgroundColor: '#ecfdf5', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: '#d1fae5', marginBottom: 8 }}
               >
-                <Text className="text-[11px] text-emerald-700 font-extrabold">Edit Profile ➔</Text>
+                <Text style={{ fontSize: 11, color: '#047857', fontWeight: '800' }}>Edit Profile ➔</Text>
               </TouchableOpacity>
-              <View className="bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
-                <Text className="text-[9px] text-emerald-700 font-black uppercase">
-                  {farmerProfile?.preferred_language || 'ENGLISH'}
-                </Text>
-              </View>
             </View>
           </View>
 
-          {/* Location row - Divided Style */}
-          <View className="bg-gray-50 rounded-2xl border border-gray-100 flex-row overflow-hidden">
+          {/* Location row */}
+          <View style={{ backgroundColor: '#f9fafb', borderRadius: 16, borderWidth: 1, borderColor: '#f3f4f6', flexDirection: 'row', overflow: 'hidden' }}>
             <View style={{ flex: 1, padding: 12 }}>
-              <Text className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">Village</Text>
-              <Text className="text-sm font-semibold text-gray-700 mt-1" numberOfLines={1}>
+              <Text style={{ fontSize: 9, color: '#9ca3af', fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 }}>Village</Text>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: '#374151', marginTop: 4 }} numberOfLines={1}>
                 {farmerProfile?.village || 'Not Set'}
               </Text>
             </View>
@@ -206,8 +195,8 @@ export default function DashboardScreen({ navigation }: any) {
             <View style={{ width: 1, backgroundColor: '#e5e7eb', marginVertical: 12 }} />
 
             <View style={{ flex: 1, padding: 12 }}>
-              <Text className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">District</Text>
-              <Text className="text-sm font-semibold text-gray-700 mt-1" numberOfLines={1}>
+              <Text style={{ fontSize: 9, color: '#9ca3af', fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 }}>District</Text>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: '#374151', marginTop: 4 }} numberOfLines={1}>
                 {farmerProfile?.district || 'Not Set'}
               </Text>
             </View>
@@ -215,8 +204,8 @@ export default function DashboardScreen({ navigation }: any) {
             <View style={{ width: 1, backgroundColor: '#e5e7eb', marginVertical: 12 }} />
 
             <View style={{ flex: 1, padding: 12 }}>
-              <Text className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">State</Text>
-              <Text className="text-sm font-semibold text-gray-700 mt-1" numberOfLines={1}>
+              <Text style={{ fontSize: 9, color: '#9ca3af', fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 }}>State</Text>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: '#374151', marginTop: 4 }} numberOfLines={1}>
                 {farmerProfile?.state || 'Not Set'}
               </Text>
             </View>
@@ -224,57 +213,53 @@ export default function DashboardScreen({ navigation }: any) {
         </View>
 
         {/* XP & Stats Section */}
-        <View className="flex-row mb-6" style={{ gap: 12 }}>
-          <View className="flex-1 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex-row items-center">
+        <View style={{ flexDirection: 'row', marginBottom: 24, gap: 12 }}>
+          <View style={{ flex: 1, backgroundColor: '#ffffff', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: '#f3f4f6', flexDirection: 'row', alignItems: 'center' }}>
             <Trophy color="#ca8a04" size={20} />
-            <View className="ml-2">
-              <Text className="text-[10px] text-gray-400 font-bold uppercase">XP Points</Text>
-              <Text className="text-lg font-bold text-yellow-700">{dashboardStats.rewardPoints}</Text>
+            <View style={{ marginLeft: 8 }}>
+              <Text style={{ fontSize: 10, color: '#9ca3af', fontWeight: '700', textTransform: 'uppercase' }}>XP Points</Text>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#a16207' }}>{dashboardStats.rewardPoints}</Text>
             </View>
           </View>
-          <View className="flex-1 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex-row items-center">
+          <View style={{ flex: 1, backgroundColor: '#ffffff', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: '#f3f4f6', flexDirection: 'row', alignItems: 'center' }}>
             <IndianRupee color="#059669" size={20} />
-            <View className="ml-2">
-              <Text className="text-[10px] text-gray-400 font-bold uppercase">Net Profit</Text>
-              <Text className="text-lg font-bold text-emerald-600">{dashboardStats.totalProfit}</Text>
+            <View style={{ marginLeft: 8 }}>
+              <Text style={{ fontSize: 10, color: '#9ca3af', fontWeight: '700', textTransform: 'uppercase' }}>Net Profit</Text>
+              <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#059669' }}>{dashboardStats.totalProfit}</Text>
             </View>
           </View>
         </View>
 
         {/* Quick Actions Grid */}
-        <Text className="text-lg font-bold text-dark mb-4">Farm Services</Text>
+        <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1f2937', marginBottom: 16 }}>Farm Services</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-          
           <GridItem title="Diseases and Solutions" icon={<Camera color="#16a34a" />} onPress={() => navigation.navigate('CropScanner')} color="#f0fdf4" />
           <GridItem title="Crop Matcher" icon={<Database color="#2563eb" />} onPress={() => navigation.navigate('SoilIntel')} color="#eff6ff" />
-          <GridItem title={`Market Place`} icon={<ShoppingBag color="#ca8a04" />} onPress={() => navigation.navigate('Marketplace')} color="#fffbeb" />
+          <GridItem title="Market Place" icon={<ShoppingBag color="#ca8a04" />} onPress={() => navigation.navigate('Marketplace')} color="#fffbeb" />
           <GridItem title="Community" icon={<Users color="#ea580c" />} onPress={() => navigation.navigate('Community')} color="#fff7ed" />
           <GridItem title="Learning" icon={<BookOpen color="#9333ea" />} onPress={() => navigation.navigate('Learning')} color="#f3e8ff" />
           <GridItem title="Schemes" icon={<FileText color="#4f46e5" />} onPress={() => navigation.navigate('Schemes')} color="#eef2ff" />
           <GridItem title="Emergency" icon={<HeartPulse color="#dc2626" />} onPress={() => navigation.navigate('Emergency')} color="#fef2f2" />
           <GridItem title="Expenses" icon={<IndianRupee color="#059669" />} onPress={() => navigation.navigate('CropExpense')} color="#f0fdf4" />
           <GridItem title="Livestock Care" icon={<ShieldAlert color="#b45309" />} onPress={() => navigation.navigate('LivestockCare')} color="#fef3c7" />
-          <GridItem title="Farm Calender" icon={<ShieldAlert color="#b45309" />} onPress={() => navigation.navigate('FarmCalendar')} color="#fef3c7" />
-
-
+          <GridItem title="Farm Calendar" icon={<ShieldAlert color="#b45309" />} onPress={() => navigation.navigate('FarmCalendar')} color="#fef3c7" />
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-// Reusable Action Grid Component
 function GridItem({ title, icon, onPress, color }: any) {
   return (
     <TouchableOpacity 
       onPress={onPress}
-      className="bg-white p-4 rounded-3xl items-center justify-center shadow-sm border border-gray-50"
-      style={{ width: '48%', height: 110, marginBottom: 16 }}
+      style={{ width: '48%', height: 110, marginBottom: 16, backgroundColor: '#ffffff', padding: 16, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#f9fafb' }}
+      activeOpacity={0.7}
     >
-      <View className="w-12 h-12 rounded-2xl items-center justify-center mb-2" style={{ backgroundColor: color }}>
+      <View style={{ width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 8, backgroundColor: color }}>
         {icon}
       </View>
-      <Text className="font-bold text-gray-700 text-center text-[11px]">{title}</Text>
+      <Text style={{ fontWeight: 'bold', color: '#374151', textAlign: 'center', fontSize: 11 }}>{title}</Text>
     </TouchableOpacity>
   );
 }
