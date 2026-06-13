@@ -903,19 +903,7 @@ export default function ProfileScreen({ navigation }: any) {
 
           {accountExpanded && (
             <View style={styles.collapsibleContent}>
-              {/* Change Password */}
-              <TouchableOpacity style={[styles.settingsRow, isDarkMode && styles.darkSettingsRow]} onPress={handleChangePassword}>
-                <View style={styles.settingsRowLeft}>
-                  <View style={[styles.settingsIconBg, { backgroundColor: '#fef3c7' }]}>
-                    <Key size={16} color="#d97706" />
-                  </View>
-                  <View>
-                    <Text style={[styles.settingsRowTitle, isDarkMode && styles.whiteText]}>Change Password</Text>
-                    <Text style={styles.settingsRowSub}>Send a password reset link to your email</Text>
-                  </View>
-                </View>
-                <ChevronRight size={16} color="#9ca3af" />
-              </TouchableOpacity>
+              
 
               {/* Update Phone */}
               <TouchableOpacity
@@ -963,51 +951,7 @@ export default function ProfileScreen({ navigation }: any) {
           )}
         </View>
 
-        {/* SECTION 7: Notification Preferences */}
-        <View style={[styles.collapsibleCard, isDarkMode && styles.darkCard]}>
-          <TouchableOpacity style={styles.collapsibleHeader} onPress={() => setNotifExpanded(!notifExpanded)}>
-            <View className="flex-row items-center">
-              <View style={[styles.sectionIconCircle, { backgroundColor: '#fef3c7' }]}>
-                <Bell size={18} color="#d97706" />
-              </View>
-              <Text style={[styles.collapsibleTitle, isDarkMode && styles.whiteText]}>Notification Preferences</Text>
-            </View>
-            {notifExpanded ? <ChevronUp size={18} color="#6b7280" /> : <ChevronDown size={18} color="#6b7280" />}
-          </TouchableOpacity>
-
-          {notifExpanded && (
-            <View style={styles.collapsibleContent}>
-              <View style={[styles.notifRow, isDarkMode && styles.darkSettingsRow]}>
-                <View style={styles.settingsRowLeft}>
-                  <Bell size={16} color="#6b7280" />
-                  <Text style={[styles.notifLabel, isDarkMode && styles.whiteText]}>Push Notifications</Text>
-                </View>
-                <Switch value={notificationsEnabled} onValueChange={setNotificationsEnabled} trackColor={{ true: accentColor, false: '#d1d5db' }} />
-              </View>
-              <View style={[styles.notifRow, isDarkMode && styles.darkSettingsRow]}>
-                <View style={styles.settingsRowLeft}>
-                  <ShoppingBag size={16} color="#6b7280" />
-                  <Text style={[styles.notifLabel, isDarkMode && styles.whiteText]}>Marketplace Alerts</Text>
-                </View>
-                <Switch value={marketplaceAlerts} onValueChange={setMarketplaceAlerts} trackColor={{ true: accentColor, false: '#d1d5db' }} />
-              </View>
-              <View style={[styles.notifRow, isDarkMode && styles.darkSettingsRow]}>
-                <View style={styles.settingsRowLeft}>
-                  <AlertTriangle size={16} color="#6b7280" />
-                  <Text style={[styles.notifLabel, isDarkMode && styles.whiteText]}>Weather Alerts</Text>
-                </View>
-                <Switch value={weatherAlerts} onValueChange={setWeatherAlerts} trackColor={{ true: accentColor, false: '#d1d5db' }} />
-              </View>
-              <View style={[styles.notifRow, isDarkMode && styles.darkSettingsRow, { borderBottomWidth: 0 }]}>
-                <View style={styles.settingsRowLeft}>
-                  <MessageSquare size={16} color="#6b7280" />
-                  <Text style={[styles.notifLabel, isDarkMode && styles.whiteText]}>Community Updates</Text>
-                </View>
-                <Switch value={communityAlerts} onValueChange={setCommunityAlerts} trackColor={{ true: accentColor, false: '#d1d5db' }} />
-              </View>
-            </View>
-          )}
-        </View>
+        
 
         {/* SECTION 8: Help & Support */}
         <View style={[styles.collapsibleCard, isDarkMode && styles.darkCard]}>
@@ -1140,47 +1084,35 @@ export default function ProfileScreen({ navigation }: any) {
         </View>
 
         {/* SECTION 11: Danger Zone */}
-        <View style={[styles.collapsibleCard, isDarkMode && styles.darkCard, { marginBottom: 30, borderColor: '#fecaca', borderWidth: 1 }]}>
-          <TouchableOpacity style={styles.collapsibleHeader} onPress={() => setDangerExpanded(!dangerExpanded)}>
-            <View className="flex-row items-center">
-              <View style={[styles.sectionIconCircle, { backgroundColor: '#fef2f2' }]}>
-                <AlertTriangle size={18} color="#ef4444" />
-              </View>
-              <Text style={[styles.collapsibleTitle, { color: '#ef4444' }]}>Danger Zone</Text>
-            </View>
-            {dangerExpanded ? <ChevronUp size={18} color="#ef4444" /> : <ChevronDown size={18} color="#ef4444" />}
-          </TouchableOpacity>
+        
+<View style={[styles.collapsibleCard, isDarkMode && styles.darkCard, { marginBottom: 30, borderColor: '#fecaca', borderWidth: 1 }]}>
+  <TouchableOpacity style={styles.collapsibleHeader} onPress={() => setDangerExpanded(!dangerExpanded)}>
+    <View className="flex-row items-center">
+      <View style={[styles.sectionIconCircle, { backgroundColor: '#fef2f2' }]}>
+        <AlertTriangle size={18} color="#ef4444" />
+      </View>
+      <Text style={[styles.collapsibleTitle, { color: '#ef4444' }]}>Danger Zone</Text>
+    </View>
+    {dangerExpanded ? <ChevronUp size={18} color="#ef4444" /> : <ChevronDown size={18} color="#ef4444" />}
+  </TouchableOpacity>
 
-          {dangerExpanded && (
-            <View style={styles.collapsibleContent}>
-              <TouchableOpacity style={[styles.dangerRow]} onPress={handleSignOut}>
-                <View style={styles.settingsRowLeft}>
-                  <View style={[styles.settingsIconBg, { backgroundColor: '#fef3c7' }]}>
-                    <LogOut size={16} color="#d97706" />
-                  </View>
-                  <View>
-                    <Text style={[styles.settingsRowTitle, { color: '#d97706' }]}>Sign Out</Text>
-                    <Text style={styles.settingsRowSub}>Log out of your Gramarise account</Text>
-                  </View>
-                </View>
-                <ChevronRight size={16} color="#d97706" />
-              </TouchableOpacity>
-
-              <TouchableOpacity style={[styles.dangerRow, { borderBottomWidth: 0 }]} onPress={handleDeleteAccount}>
-                <View style={styles.settingsRowLeft}>
-                  <View style={[styles.settingsIconBg, { backgroundColor: '#fef2f2' }]}>
-                    <Trash2 size={16} color="#ef4444" />
-                  </View>
-                  <View>
-                    <Text style={[styles.settingsRowTitle, { color: '#ef4444' }]}>Delete Account</Text>
-                    <Text style={styles.settingsRowSub}>Permanently remove your account and all data</Text>
-                  </View>
-                </View>
-                <ChevronRight size={16} color="#ef4444" />
-              </TouchableOpacity>
-            </View>
-          )}
+  {dangerExpanded && (
+    <View style={styles.collapsibleContent}>
+      <TouchableOpacity style={[styles.dangerRow, { borderBottomWidth: 0 }]} onPress={handleSignOut}>
+        <View style={styles.settingsRowLeft}>
+          <View style={[styles.settingsIconBg, { backgroundColor: '#fef3c7' }]}>
+            <LogOut size={16} color="#d97706" />
+          </View>
+          <View>
+            <Text style={[styles.settingsRowTitle, { color: '#d97706' }]}>Sign Out</Text>
+            <Text style={styles.settingsRowSub}>Log out of your Gramarise account</Text>
+          </View>
         </View>
+        <ChevronRight size={16} color="#d97706" />
+      </TouchableOpacity>
+    </View>
+  )}
+</View>
 
         {/* Footer Branding */}
         <View style={styles.footerBrand}>
